@@ -1,9 +1,9 @@
 {
   "name": "opencode-go-usage-pin",
-  "version": "1.6.12",
+  "version": "1.6.13",
   "private": true,
   "type": "module",
-  "description": "OpenCode Desktop GUI plugin: Home-only 35px liquid quota orb with flowing waves and ripple-like center-out expansion, bare two-tone vertical battery readout in session headers and new-session draft, and a responsive details dialog.",
+  "description": "OpenCode Desktop GUI plugin: Home-only 35px liquid quota orb with flowing waves and ripple-like center-out expansion, bare two-tone vertical battery readout in session headers, and a responsive details dialog.",
   "repository": {
     "type": "git",
     "url": "https://github.com/SnowsonZ/opencode-go-usage-pin.git"

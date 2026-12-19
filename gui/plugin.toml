@@ -1,5 +1,5 @@
 id = "opencode-go-usage-pin"
 name = "OpenCode Go 额度常驻"
-version = "1.6.12"
+version = "1.6.13"
 contract = "1.20"
-description = "Home-only 35px liquid quota orb with flowing waves and ripple-like center-out expansion, plus a bare two-tone vertical battery readout in session headers and the new-session draft."
+description = "Home-only 35px liquid quota orb with flowing waves and ripple-like center-out expansion, plus a bare two-tone vertical battery readout in session headers."

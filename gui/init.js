@@ -2,7 +2,7 @@
 
 // OpenCode Desktop GUI plugin:
 // - Sidebar footer: OpenCode Go quota panel (primary surface on Home).
-// - Session header + new-session draft: compact 5-hour capsule; hover shows every window.
+// - Session header: compact capsule showing the smallest remaining window; hover shows every window.
 // - Details dialog: fixed-width friendly stack of window rows.
 // Every surface reads one shared snapshot and derives from one `derive()` result.
 
@@ -422,10 +422,10 @@ module.exports = plugin.defineWindow((ctx) => {
     ]);
   }
 
-  // ----- Inline battery widget: session header and new-session draft ------------
+  // ----- Inline battery widget: session header ---------------------------------
 
-  // Right-top session capsule (also used in the new-session draft footer): bare two-tone
-  // vertical battery + compact percent showing the smallest remaining window. It gets the
+  // Right-top session capsule: bare two-tone vertical battery + compact percent showing
+  // the smallest remaining window. It gets the
   // same hover/press background as the neighbouring header controls (radius 6, height 28,
   // surface-hover / surface-press tokens so both light and dark themes are handled by the
   // host). Its native hover `help` is a multi-line string: one concise window per line.
@@ -436,7 +436,7 @@ module.exports = plugin.defineWindow((ctx) => {
     const label = pillLabel(model, zh);
     if (!label) return null;
     const help = pillHelp(model, state, zh);
-    // Header / draft capsule shows whichever of the three windows has the smallest remaining.
+    // Header capsule shows whichever of the three windows has the smallest remaining.
     const limiting = limitingWindow(model);
     return ui.row(
       {
@@ -1149,18 +1149,6 @@ module.exports = plugin.defineWindow((ctx) => {
     order: 0,
     render: (view) =>
       view.Memo("opencode-go-usage-header", versionOf(), () => buildQuotaCapsule(view)) || null,
-  });
-
-  ctx.AddSlot({
-    id: "draft-composer-quota",
-    at: "new-session.composer.after",
-    order: 50,
-    render: (view) =>
-      view.Memo("opencode-go-usage-draft", versionOf(), () => {
-        const capsule = buildQuotaCapsule(view);
-        if (!capsule) return null;
-        return ui.row({ w: "full", align: "center", justify: "center", py: 2 }, [capsule]);
-      }) || null,
   });
 
   ctx.AddDialog({

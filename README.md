@@ -1,6 +1,6 @@
 # OpenCode Go 额度悬浮球与电池组件
 
-OpenCode Desktop 的本地 GUI 插件（`opencode-go-usage-pin`）+ 可交互的 UI 预览。当前版本 **1.6.12**，适配 GUI plugin contract `1.20`（实测 OpenCode Desktop 2.6.3）。
+OpenCode Desktop 的本地 GUI 插件（`opencode-go-usage-pin`）+ 可交互的 UI 预览。当前版本 **1.6.13**，适配 GUI plugin contract `1.20`（实测 OpenCode Desktop 2.6.3）。
 
 ## 功能
 
@@ -9,7 +9,7 @@ OpenCode Desktop 的本地 GUI 插件（`opencode-go-usage-pin`）+ 可交互的
   - 点击后从球心向四周弹性展开面板（0.32s，约 5% 回弹，水波纹同色扩散）；移出即收起。
   - 展开面板仍逐行显示三个窗口各自的数字，底部只保留刷新按钮。
   - 仅在首页（非会话、非草稿页）显示。
-- **会话顶部 / 新建会话草稿电池胶囊**：双色实心竖向电池（8.2×16，与上下文 16px 图标同高）+ 百分比，显示三者中最低的窗口。
+- **会话顶部电池胶囊**：双色实心竖向电池（8.2×16，与上下文 16px 图标同高）+ 百分比，显示三者中最低的窗口。
   - 位于会话右上角上下文组件左侧。
   - 悬停出现与相邻按钮一致的圆角背景（`surface-hover` / `surface-press`，浅色与深色主题由宿主解析）。
   - 原生多行 tooltip，每行用全角 `｜` 分隔、`｜` 垂直对齐，`D/M HH:mm ↻` 为重置时间，例如 `5h ｜ 70% ｜ 19/12 12:00 ↻`。
@@ -20,7 +20,7 @@ OpenCode Desktop 的本地 GUI 插件（`opencode-go-usage-pin`）+ 可交互的
 
 ```
 gui/plugin.toml    # GUI 插件清单（id / version / contract）
-gui/init.js        # 首页悬浮球、会话/草稿电池胶囊、详情弹框与动画
+gui/init.js        # 首页悬浮球、会话顶部电池胶囊、详情弹框与动画
 gui/usage.js       # 接口解析、derive、阈值、格式化与文案
 preview/           # 可交互预览页与 SVG 标准资产
 package.json       # 包信息与 ./gui-experimental 导出
@@ -47,9 +47,13 @@ package.json       # 包信息与 ./gui-experimental 导出
 
 ## 版本
 
+### v1.6.13
+
+- 移除新建会话页（`new-session.composer.after`）的电池胶囊，只保留首页悬浮球与会话顶部电池胶囊。
+
 ### v1.6.12
 
-- 显示三个窗口中剩余最小的数字（5 小时 / 每周 / 每月），首页悬浮球与会话顶部/草稿胶囊保持一致。
+- 显示三个窗口中剩余最小的数字（5 小时 / 每周 / 每月），首页悬浮球与会话顶部电池胶囊保持一致。
 - 悬浮球液体与波峰按额度显示绿（≥ 50%）/ 黄（≥ 20%）/ 红（< 20%），点击展开同色水波纹。
 - 悬浮球 35px，贴靠首页内容区右下角；徽标在球正上方居中，默认隐藏、悬停显示。
 - 展开动画 0.32s 从球心向四周展开（约 5% 回弹）。
