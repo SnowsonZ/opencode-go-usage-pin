@@ -1,0 +1,628 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenCode Go · 额度 UI 预览</title>
+<style>
+  :root {
+    --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "PingFang SC", Arial, sans-serif;
+    color-scheme: light;
+  }
+  body[data-theme="light"] {
+    --page: #ffffff;
+    --stage: #f7f8fa;
+    --surface-1: #ffffff;
+    --surface-2: #f1f3f6;
+    --surface-3: #e5e8ee;
+    --border: rgba(15, 23, 51, 0.10);
+    --border-strong: rgba(15, 23, 42, 0.14);
+    --text: #0b1220;
+    --text-soft: #475569;
+    --text-muted: #64748b;
+    --text-faint: #94a3b8;
+    --accent: #2563eb;
+    --ok: #16a34a;
+    --warn: #d97706;
+    --bad: #e11d48;
+    --shadow-lg: 0 18px 48px rgba(15, 23, 42, 0.12), 0 2px 8px rgba(15, 23, 42, 0.06);
+    --shadow-panel: 0 14px 36px rgba(15, 23, 42, 0.14), 0 2px 6px rgba(15, 23, 42, 0.05);
+    color-scheme: light;
+  }
+  body[data-theme="dark"] {
+    --page: #0f1115;
+    --stage: #14171c;
+    --surface-1: #191c22;
+    --surface-2: #22262e;
+    --surface-3: #2c313b;
+    --border: rgba(255, 255, 255, 0.09);
+    --border-strong: rgba(255, 255, 255, 0.14);
+    --text: #f5f7fb;
+    --text-soft: #cbd5e1;
+    --text-muted: #94a3b8;
+    --text-faint: #64748b;
+    --accent: #7aa7ff;
+    --ok: #4ade80;
+    --warn: #fbbf24;
+    --bad: #fb7185;
+    --shadow-lg: 0 18px 52px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(0, 0, 0, 0.35);
+    --shadow-panel: 0 16px 40px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.4);
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: var(--font);
+    background: var(--page);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    transition: background .25s ease, color .25s ease;
+  }
+  button { font-family: inherit; }
+  .shell { max-width: 1080px; margin: 0 auto; padding: 36px 28px 56px; }
+
+  /* Header */
+  .topbar { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; margin-bottom: 22px; }
+  .eyebrow { font-size: 10.5px; font-weight: 600; letter-spacing: 1.4px; color: var(--text-faint); margin-bottom: 8px; }
+  h1 { margin: 0; font-size: 24px; line-height: 1.2; letter-spacing: -0.5px; font-weight: 650; }
+  .sub { margin: 6px 0 0; font-size: 13px; line-height: 1.5; color: var(--text-muted); }
+  .seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: 10px; background: var(--surface-2); }
+  .seg button {
+    border: 0; background: transparent; color: var(--text-muted); font-size: 12px; font-weight: 550;
+    padding: 6px 13px; border-radius: 8px; cursor: pointer; transition: background .15s ease, color .15s ease, box-shadow .15s ease;
+  }
+  .seg button.active { background: var(--surface-1); color: var(--text); box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12); }
+
+  .card {
+    background: var(--surface-1); border: 1px solid var(--border); border-radius: 16px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  }
+  .toolbar {
+    display: flex; align-items: center; gap: 22px; flex-wrap: wrap;
+    padding: 14px 18px; margin-bottom: 18px;
+  }
+  .range-field { display: flex; align-items: center; gap: 14px; flex: 1 1 320px; min-width: 260px; }
+  .range-field label { font-size: 12.5px; font-weight: 550; color: var(--text-soft); white-space: nowrap; }
+  input[type="range"] { flex: 1; accent-color: var(--accent); height: 4px; cursor: pointer; }
+  .level-val { font-size: 14px; font-weight: 650; font-variant-numeric: tabular-nums; letter-spacing: -0.2px; min-width: 44px; text-align: right; }
+  .presets { display: flex; gap: 6px; align-items: center; }
+  .presets span { font-size: 11px; color: var(--text-faint); margin-right: 2px; }
+  .presets button {
+    border: 1px solid var(--border); background: transparent; color: var(--text-muted);
+    font-size: 11.5px; font-weight: 550; padding: 5px 10px; border-radius: 8px; cursor: pointer;
+    font-variant-numeric: tabular-nums; transition: all .15s ease;
+  }
+  .presets button:hover { color: var(--text); background: var(--surface-2); }
+  .presets button.active { background: var(--surface-2); color: var(--text); border-color: var(--border-strong); }
+
+  /* Demo grid */
+  .grid { display: grid; grid-template-columns: 1.06fr .94fr; gap: 18px; align-items: start; }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+  .demo-card { padding: 16px 16px 14px; }
+  .card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 0 2px 12px; }
+  .card-head h2 { margin: 0; font-size: 14px; font-weight: 650; letter-spacing: -0.15px; }
+  .card-head p { margin: 4px 0 0; font-size: 11.5px; color: var(--text-muted); line-height: 1.45; }
+  .tag { flex: none; font-size: 10px; font-weight: 600; color: var(--text-muted); background: var(--surface-2); border-radius: 6px; padding: 4px 7px; letter-spacing: 0.1px; white-space: nowrap; }
+  .stage { position: relative; border-radius: 12px; background: var(--stage); border: 1px solid var(--border); }
+  .note { margin: 11px 2px 0; font-size: 11px; line-height: 1.55; color: var(--text-faint); }
+
+  /* Home mock stage */
+  .home-stage { height: 448px; overflow: hidden; }
+  .mock-home { position: absolute; inset: 0; padding: 42px 38px; display: grid; grid-template-columns: 150px 1fr; gap: 44px; pointer-events: none; }
+  .mock-side { display: flex; flex-direction: column; gap: 11px; padding-right: 20px; border-right: 1px solid var(--border); }
+  .mock-title { font-size: 11px; font-weight: 600; color: var(--text-muted); margin: 0 0 6px; }
+  .mock-item { display: flex; align-items: center; gap: 9px; font-size: 11.5px; color: var(--text-soft); }
+  .mock-item i { width: 16px; height: 16px; border-radius: 4px; background: var(--surface-3); display: inline-block; flex: none; }
+  .mock-item.dim { color: var(--text-muted); }
+  .mock-side .spacer { flex: 1; }
+  .mock-main { padding-top: 2px; min-width: 0; }
+  .mock-search { height: 32px; border-radius: 8px; background: var(--surface-2); display: flex; align-items: center; padding: 0 12px; gap: 8px; color: var(--text-faint); font-size: 11.5px; margin-bottom: 26px; max-width: 420px; }
+  .mock-row { display: flex; align-items: center; gap: 10px; height: 30px; color: var(--text-soft); font-size: 11.5px; }
+  .mock-row i { width: 14px; height: 14px; border-radius: 4px; background: var(--surface-3); flex: none; }
+  .mock-row b { font-weight: 500; color: var(--text-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 300px; }
+  .mock-row span { color: var(--text-faint); font-size: 10.5px; }
+  .mock-group { font-size: 10.5px; color: var(--text-faint); margin: 18px 0 6px; }
+
+  /* Quota dock (inside the Home content area, bottom-right): SVG 55 x 58 = badge 55x20 on
+     top, 3px gap, 35px sphere below. Badge and sphere (center 27.5, 40.5) are horizontally
+     centred on the same axis. Dock right 8 keeps the 55px hover badge 8px inside the content
+     area's right edge; the 35px ball centred under it ends 18px from the right edge and 12px
+     above the bottom edge — snug in the corner and the badge never pokes past the content. */
+  .quota-dock { position: absolute; right: 8px; bottom: 12px; width: 55px; height: 58px; z-index: 4; }
+  .orb-wrap {
+    position: relative; z-index: 3;
+    width: 55px; height: 58px; cursor: pointer; display: block; padding: 0; border: 0; background: transparent;
+    transform-origin: 27.5px 40.5px;
+    transition: opacity .16s ease, transform .2s cubic-bezier(.3, .7, .4, 1);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .orb-wrap:hover { transform: translateY(-1px); }
+  .orb-wrap:active { transform: translateY(0) scale(.96); }
+  .orb-wrap:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 20px; }
+  .orb-svg { width: 55px; height: 58px; display: block; }
+  .orb-svg svg { width: 55px; height: 58px; display: block; }
+  /* Ball shows no text by default: the "5h 97%" badge ABOVE the ball is revealed on hover only.
+     (Static SVG assets in svg/ still contain the badge and show it as-is.) */
+  .orb-svg .orb-badge { opacity: 0; transition: opacity .16s ease; }
+  .quota-dock:not(.expanded):hover .orb-svg .orb-badge,
+  .quota-dock:not(.expanded).force-hover .orb-svg .orb-badge { opacity: 1; }
+  .no-anim .orb-svg .orb-badge { transition: none !important; }
+  .quota-dock.expanded .orb-wrap { opacity: 0; transform: scale(.5); pointer-events: none; }
+  /* Ripple rings radiating from the ball centre while the panel opens. */
+  .quota-ripple {
+    position: absolute; left: 27.5px; top: 40.5px; z-index: 1; width: 620px; height: 620px; margin: -310px 0 0 -310px;
+    border-radius: 50%; border: 2px solid var(--orb-tone, var(--accent)); opacity: 0; pointer-events: none; transform: scale(.04);
+  }
+  .quota-ripple.r2 { width: 500px; height: 500px; margin: -250px 0 0 -250px; border-width: 1.5px; }
+  .quota-dock.expanded .quota-ripple.r1 { animation: quota-ripple .37s cubic-bezier(.16, .6, .35, 1) both; }
+  .quota-dock.expanded .quota-ripple.r2 { animation: quota-ripple-2 .39s cubic-bezier(.16, .6, .35, 1) .04s both; }
+  @keyframes quota-ripple { from { transform: scale(.04); opacity: .42; } to { transform: scale(1); opacity: 0; } }
+  @keyframes quota-ripple-2 { from { transform: scale(.036); opacity: .26; } to { transform: scale(1); opacity: 0; } }
+  .no-anim .quota-ripple { display: none; }
+  .quota-hint {
+    position: absolute; right: 100%; bottom: 14px; margin-right: 2px; white-space: nowrap;
+    font-size: 10.5px; color: var(--text-faint); opacity: 0; transform: translateX(4px);
+    transition: opacity .16s ease, transform .16s ease; pointer-events: none;
+  }
+  .quota-dock:not(.expanded):hover .quota-hint { opacity: 1; transform: none; }
+
+  /* Expanded panel — scales outward in all directions from the ball center like a ripple.
+     Final panel: right 12 / bottom 12 within the content area (dock right 8 + panel right 4,
+     dock bottom 12 + panel bottom 0). The 35px ball center sits 23.5px in from the panel's
+     right edge and 17.5px above its bottom edge; that exact point is the transform origin.
+     Open animation is 0.32s (formerly 0.48s): 1.5x faster. */
+  .quota-panel {
+    position: absolute; right: 4px; bottom: 0; z-index: 2; width: 256px;
+    padding: 14px; border-radius: 16px;
+    background: var(--surface-1); border: 1px solid var(--border); box-shadow: var(--shadow-panel);
+    transform-origin: calc(100% - 23.5px) calc(100% - 17.5px);
+    transform: scale(.06); opacity: 0; pointer-events: none;
+    transition: transform .24s cubic-bezier(.4, 0, .75, .45), opacity .12s ease;
+  }
+  .quota-dock.expanded .quota-panel {
+    transform: scale(1); opacity: 1; pointer-events: auto;
+    transition: transform .32s cubic-bezier(.2, 1.26, .3, 1), opacity .08s ease;
+  }
+  .no-anim .quota-panel, .no-anim .orb-wrap, .no-anim .quota-tooltip { transition: none !important; }
+  .panel-head { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+  .panel-bicon { display: inline-flex; align-items: center; justify-content: center; width: 8.2px; height: 16px; flex: none; }
+  .panel-bicon svg { display: block; }
+  .panel-title { font-size: 12.5px; font-weight: 600; letter-spacing: -0.2px; color: var(--text); flex: 1; }
+  .panel-live { display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px; font-weight: 550; color: var(--text-muted); white-space: nowrap; }
+  .panel-live i { width: 5px; height: 5px; border-radius: 50%; background: var(--ok); display: inline-block; }
+  .panel-rows { display: flex; flex-direction: column; gap: 11px; }
+  .q-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .q-label { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; color: var(--text-muted); white-space: nowrap; }
+  .q-dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; flex: none; }
+  .q-dot.normal, .q-bar i.normal { background: var(--ok); }
+  .q-dot.warning, .q-bar i.warning { background: var(--warn); }
+  .q-dot.danger, .q-bar i.danger { background: var(--bad); }
+  .q-status { font-style: normal; font-size: 10.5px; font-weight: 550; margin-left: 1px; }
+  .q-status.warning { color: var(--warn); }
+  .q-status.danger { color: var(--bad); }
+  .q-value { display: inline-flex; align-items: baseline; gap: 4px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .q-value b { font-size: 15px; font-weight: 650; letter-spacing: -0.2px; color: var(--text); line-height: 17px; }
+  .q-value b.warning { color: var(--warn); }
+  .q-value b.danger { color: var(--bad); }
+  .q-value small { font-size: 10.5px; color: var(--text-faint); font-weight: 450; }
+  .q-bar { height: 4px; border-radius: 2px; background: var(--surface-3); overflow: hidden; margin-top: 6px; }
+  .q-bar i { display: block; height: 100%; border-radius: 2px; transition: width .35s cubic-bezier(.2, .8, .3, 1); }
+  .q-meta { display: flex; justify-content: space-between; gap: 8px; margin-top: 5px; font-size: 10.5px; color: var(--text-faint); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .panel-divider { height: 1px; background: var(--border); margin: 12px 0 8px; }
+  .panel-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .updated { font-size: 10.5px; color: var(--text-faint); font-variant-numeric: tabular-nums; }
+  .panel-actions { display: inline-flex; align-items: center; gap: 6px; }
+  .mini-btn { display: inline-flex; align-items: center; gap: 3px; border: 0; background: transparent; color: var(--text-soft); font-size: 11.5px; font-weight: 550; padding: 4px 6px; border-radius: 6px; cursor: default; }
+  .mini-btn:hover { background: var(--surface-2); }
+  .mini-btn svg { display: block; }
+  .mini-avatar { width: 18px; height: 18px; border-radius: 50%; background: var(--surface-2); display: inline-flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 650; color: var(--text-soft); }
+
+  /* Session stage */
+  .session-stage { padding: 0; min-height: 142px; overflow: visible; border-radius: 12px; }
+  .session-head { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 19px 18px 17px; flex-wrap: wrap; }
+  .session-left { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 12.5px; }
+  .crumb-dot { width: 16px; height: 16px; border-radius: 4px; background: var(--surface-2); border: 1px solid var(--border); display: inline-flex; align-items: center; justify-content: center; flex: none; }
+  .crumb-dot::after { content: ""; width: 6px; height: 6px; border-radius: 1.5px; background: var(--text-faint); }
+  .crumb { color: var(--text-muted); }
+  .slash { color: var(--text-faint); }
+  .session-title { color: var(--text); font-weight: 600; letter-spacing: -0.1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 290px; }
+  .session-right { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+  .stat { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ring-mock { width: 13px; height: 13px; border-radius: 50%; border: 2px solid var(--surface-3); border-top-color: var(--text-muted); display: inline-block; flex: none; }
+  .icon-mock { width: 16px; height: 16px; display: inline-flex; align-items: center; justify-content: center; color: var(--text-muted); flex: none; }
+  .context-capsule {
+    display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 9px 0 8px;
+    border-radius: 8px; background: var(--surface-2); color: var(--text-soft);
+    font-size: 12px; font-weight: 550; font-variant-numeric: tabular-nums; white-space: nowrap;
+  }
+  /* Same hit geometry and hover background as the neighbouring header controls: 28px tall,
+     radius 6, 6px side padding, theme-aware surface fill (light & dark via --surface-2). */
+  .battery-wrap {
+    position: relative; display: inline-flex; align-items: center; height: 28px; padding: 0 6px;
+    border-radius: 6px; transition: background .12s ease;
+  }
+  .battery-wrap:hover, .battery-wrap.force-hover { background: var(--surface-2); }
+  .battery-slot { display: inline-flex; align-items: center; cursor: default; border-radius: 6px; }
+  .battery-slot svg { display: block; height: 24px; width: auto; }
+  /* Ultra-concise rich tooltip: narrow fitting surface, one window per line, separated by
+     full-width bars: "5h ｜ 74% ｜ 19/12 17:51 ↻". */
+  .quota-tooltip {
+    position: absolute; top: calc(100% + 6px); right: 0; z-index: 10;
+    width: 204px; padding: 8px 10px; border-radius: 6px;
+    background: var(--surface-1); border: 1px solid var(--border); box-shadow: var(--shadow-panel);
+    white-space: nowrap;
+    opacity: 0; transform: translateY(-3px); pointer-events: none;
+    transition: opacity .14s ease, transform .14s ease;
+  }
+  .battery-wrap:hover .quota-tooltip, .battery-wrap.force-hover .quota-tooltip { opacity: 1; transform: translateY(0); }
+  .tip-row { display: flex; align-items: center; gap: 5px; line-height: 15px; white-space: nowrap; }
+  .tip-row + .tip-row { margin-top: 5px; }
+  .tip-sep { font-size: 11px; color: var(--text-faint); }
+  .tip-l { width: 22px; flex: none; font-size: 12px; font-weight: 500; color: var(--text-muted); }
+  .tip-p { width: 36px; flex: none; font-size: 12px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+  .tip-r { flex: 1; font-size: 11px; color: var(--text-faint); font-variant-numeric: tabular-nums; }
+  .session-trail { margin: 0 18px 16px; font-size: 11px; color: var(--text-faint); display: flex; align-items: center; gap: 8px; }
+  .session-trail i { display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: var(--text-faint); opacity: .6; }
+  .session-trail .line { height: 1px; flex: 1; background: var(--border); }
+
+  /* Assets gallery */
+  .assets-card { margin-top: 18px; padding: 16px 16px 14px; }
+  .assets-head { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; padding: 0 2px 12px; flex-wrap: wrap; }
+  .assets-head h2 { margin: 0; font-size: 14px; font-weight: 650; }
+  .assets-head span { font-size: 11px; color: var(--text-faint); }
+  .assets-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 680px) { .assets-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .asset-tile {
+    border: 1px solid var(--border); border-radius: 12px; background: var(--stage);
+    padding: 14px 8px 10px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-decoration: none; color: inherit;
+    transition: border-color .15s ease, transform .15s ease;
+  }
+  .asset-tile:hover { border-color: var(--border-strong); transform: translateY(-1px); }
+  .asset-art { min-height: 98px; display: flex; align-items: center; justify-content: center; }
+  .asset-art svg { display: block; max-width: 100%; height: auto; }
+  .asset-cap { font-size: 10px; color: var(--text-faint); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; text-align: center; line-height: 1.35; white-space: nowrap; }
+  .foot { margin-top: 20px; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-size: 10.5px; color: var(--text-faint); line-height: 1.6; }
+  .foot code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; color: var(--text-muted); }
+</style>
+</head>
+<body data-theme="light">
+<div class="shell">
+  <header class="topbar">
+    <div>
+      <div class="eyebrow">UI ALIGNMENT · SVG PREVIEW</div>
+      <h1>OpenCode Go 额度组件</h1>
+      <p class="sub">悬浮球与顶部电池 · 动效与交互预览。先对齐效果，再落到插件。</p>
+    </div>
+    <div class="seg" id="themeSeg" role="group" aria-label="主题">
+      <button type="button" data-theme="light" class="active" aria-pressed="true">浅色</button>
+      <button type="button" data-theme="dark" aria-pressed="false">深色</button>
+    </div>
+  </header>
+
+  <section class="card toolbar">
+    <div class="range-field">
+      <label for="level">最低窗口剩余额度（每周）</label>
+      <input id="level" type="range" min="0" max="100" step="1" value="97" aria-label="最低窗口剩余额度（每周）">
+      <span class="level-val" id="levelVal">97%</span>
+    </div>
+    <div class="presets" id="presets">
+      <span>预设</span>
+      <button type="button" data-level="97" class="active">97%</button>
+      <button type="button" data-level="50">50%</button>
+      <button type="button" data-level="14">14%</button>
+      <button type="button" data-level="0">0%</button>
+    </div>
+  </section>
+
+  <div class="grid">
+    <section class="card demo-card">
+      <div class="card-head">
+        <div>
+          <h2>首页 · 悬浮球</h2>
+          <p>点击球体展开，鼠标移出面板自动收起</p>
+        </div>
+        <span class="tag">右下角 · 球体 35px</span>
+      </div>
+      <div class="stage home-stage" id="homeStage">
+        <div class="mock-home" aria-hidden="true">
+          <aside class="mock-side">
+            <p class="mock-title">Projects</p>
+            <div class="mock-item"><i></i>lumen</div>
+            <div class="mock-item"><i></i>harbor</div>
+            <div class="mock-item dim"><i></i>tidepool</div>
+            <div class="mock-item dim"><i></i>quill</div>
+            <div class="mock-item dim"><i></i>atlas-cli</div>
+            <div class="spacer"></div>
+            <div class="mock-item dim"><i></i>Automations</div>
+            <div class="mock-item dim"><i></i>Settings</div>
+            <div class="mock-item dim"><i></i>Help</div>
+          </aside>
+          <div class="mock-main">
+            <div class="mock-search">⌕&nbsp; Search sessions</div>
+            <div class="mock-group">Today</div>
+            <div class="mock-row"><i></i><b>Fix flaky reconnect in the event stream</b><span>lumen</span></div>
+            <div class="mock-row"><i></i><b>Sidebar shows stale session titles</b><span>lumen</span></div>
+            <div class="mock-row"><i></i><b>Migrate config loader to the new schema</b><span>harbor</span></div>
+            <div class="mock-row"><i></i><b>Add keyboard shortcuts to the command palette</b><span>lumen</span></div>
+            <div class="mock-row"><i></i><b>Explain the tile cache eviction policy</b><span>tidepool</span></div>
+            <div class="mock-group">Yesterday</div>
+            <div class="mock-row"><i></i><b>Fix footnote numbering in exported PDFs</b><span>quill</span></div>
+          </div>
+        </div>
+
+        <div class="quota-dock" id="quotaDock">
+          <span class="quota-hint">点击展开</span>
+          <span class="quota-ripple r1" aria-hidden="true"></span>
+          <span class="quota-ripple r2" aria-hidden="true"></span>
+          <button type="button" class="orb-wrap" id="orbBtn" aria-label="展开 OpenCode Go 额度面板">
+            <span class="orb-svg" id="orbSlot"></span>
+          </button>
+          <div class="quota-panel" id="quotaPanel" role="dialog" aria-label="OpenCode Go 剩余额度"></div>
+        </div>
+      </div>
+      <p class="note">球体直径 35px，靠首页内容区右下角，下边距 12px。<b>球体与右上角电池组件都显示三个窗口（5 小时 / 每周 / 每月）中剩余最小的那个</b>：球内液体高度、徽标文字、颜色和水波纹都跟随该窗口；预览中每周最低，因此悬浮球徽标显示 `周 97%`，右上角电池显示 `97%`（展开面板的行仍分别列出三个窗口各自的数字）。颜色随最小额度变化：<b>绿色 ≥ 50%、黄色 ≥ 20%、红色 &lt; 20%</b>，液面波峰持续横向流动、气泡上浮。默认只显示球体、不显示文字；悬浮时只在<b>球正上方居中</b>淡入显示徽标（不再弹出原生长提示框），徽标右侧留在内容区内不越界。点击后详情面板以悬浮球中心为原点向四周弹性展开（0.32s），同色水波纹从球心向外扩散；鼠标移出即收起。面板底部只保留刷新按钮。</p>
+    </section>
+
+    <section class="card demo-card">
+      <div class="card-head">
+        <div>
+          <h2>会话顶部 · 电池组件</h2>
+          <p>位于上下文组件左侧（不是最右侧），悬停查看全部窗口</p>
+        </div>
+        <span class="tag">竖向双色电池 · 硬朗棱角 · 无底色</span>
+      </div>
+      <div class="stage session-stage">
+        <div class="session-head">
+          <div class="session-left">
+            <span class="crumb-dot"></span>
+            <span class="crumb">lumen</span>
+            <span class="slash">/</span>
+            <span class="session-title">Fix flaky reconnect in the event stream</span>
+          </div>
+          <div class="session-right">
+            <span class="battery-wrap" id="batteryWrap">
+              <span class="battery-slot" id="batterySlot" aria-label="电池组件"></span>
+              <span class="quota-tooltip" id="batteryTip" role="tooltip"></span>
+            </span>
+            <span class="context-capsule"><i class="ring-mock"></i>355k</span>
+            <span class="stat"><i class="ring-mock"></i>65k · $2.15</span>
+            <span class="icon-mock" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="12" height="12" rx="2.5" stroke="currentColor" stroke-width="1.3"/><path d="M9.2 2v5.2H14" stroke="currentColor" stroke-width="1.3"/></svg>
+            </span>
+            <span class="icon-mock" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="12" height="12" rx="2.2" stroke="currentColor" stroke-width="1.3"/><path d="M8 2v12" stroke="currentColor" stroke-width="1.3"/></svg>
+            </span>
+          </div>
+        </div>
+        <div class="session-trail"><i></i><span>会话内容区域</span><span class="line"></span></div>
+      </div>
+      <p class="note">按参考图竖起来的双色电池：墨色为剩余量、冷灰为已消耗部分，棱角更硬朗（机身 8.2×13.5、圆角 1.0，顶部凸起 3.4×1.9、rx 0.4）。整体图标高 16px，与上下文指示器及右侧图标同高；从下往上填充、从上往下变空。显示数值取三个窗口中剩余最小的那个（预览中每周最低）。静止时无底色无边框；<b>悬停时出现与旁边上下文/图标按钮一致的圆角背景</b>（高 28、圆角 6、6px 内边距，浅色/深色主题分别使用各自的 surface 色）。悬停提示框极致精炼：每个时段一行 `5h ｜ 74% ｜ 19/12 17:51 ↻`（短标签 + 剩余% + 重置时间，全角 `｜` 分隔、日/月 时间、末尾 ↻ 重置标识），宽度约 204px，前两列定宽使三行的 `｜` 垂直对齐。</p>
+    </section>
+  </div>
+
+  <section class="card assets-card">
+    <div class="assets-head">
+      <h2>静态 SVG 资产</h2>
+      <span>当前主题 · 文件位于 <code>svg/</code>，同时提供 light / dark 两套 · 点击卡片打开 SVG</span>
+    </div>
+    <div class="assets-grid" id="assetsGrid"></div>
+  </section>
+
+  <footer class="foot">
+    <span>动画：SVG 内 SMIL（波峰 translate 位移 + 气泡上浮），可在任意浏览器直接打开 SVG 查看；展开 / 收起交互仅在本页演示中实现。</span>
+    <span>演示数据：5h 为滑块数值，每周 / 每月按 5h 推导，仅用于预览排布与配色。</span>
+  </footer>
+</div>
+
+<script src="ui-kit.cjs"></script>
+<script>
+(function () {
+  "use strict";
+  const UI = window.QuotaUI;
+  const $ = (sel) => document.querySelector(sel);
+
+  const state = { level: 97, theme: "light" };
+
+  // Optional URL params for quick review: ?theme=dark&level=50#expanded
+  const params = new URLSearchParams(location.search);
+  if (params.get("theme") === "dark") state.theme = "dark";
+  if (params.has("level")) {
+    const n = Number(params.get("level"));
+    if (Number.isFinite(n)) state.level = Math.max(0, Math.min(100, Math.round(n)));
+  }
+
+  const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+
+  function statusOf(left) {
+    if (left <= 0) return { key: "danger", label: "已用尽" };
+    if (left <= 10) return { key: "danger", label: "紧张" };
+    if (left <= 25) return { key: "warning", label: "偏低" };
+    return { key: "normal", label: "充足" };
+  }
+
+  // Demo: the slider drives the smallest of the three windows (weekly here, matching the
+  // usual real-world case); the other two sit above it. The plugin reads all three from the
+  // server and every summary surface displays whichever window has the smallest remaining.
+  function model() {
+    const r = state.level;
+    return {
+      rolling: { key: "rolling", label: "5 小时", short: "5h", left: clamp(r + 2, 0, 100), reset: "重置 今天 17:51" },
+      weekly: { key: "weekly", label: "每周", short: "周", left: r, reset: "重置 12月21日 08:00" },
+      monthly: { key: "monthly", label: "每月", short: "月", left: clamp(r + 1, 0, 100), reset: "重置 1月17日 01:56" },
+    };
+  }
+  function limiting() {
+    const m = model();
+    return [m.rolling, m.weekly, m.monthly].reduce((a, b) => (b.left < a.left ? b : a));
+  }
+
+  const refreshSvg =
+    '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M13.2 8a5.2 5.2 0 1 1-1.5-3.65" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M13.2 2.4v3.1h-3.1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const avatarSvg =
+    '<span class="mini-avatar" aria-hidden="true">G</span>';
+
+  function rowHtml(w) {
+    const st = statusOf(w.left);
+    const used = 100 - w.left;
+    const tag = st.key === "normal" ? "" : `<em class="q-status ${st.key}">${st.label}</em>`;
+    return (
+      `<div class="q-row">` +
+        `<div class="q-top">` +
+          `<span class="q-label"><i class="q-dot ${st.key}"></i>${w.label}${tag}</span>` +
+          `<span class="q-value"><b class="${st.key === "normal" ? "" : st.key}">${w.left}%</b><small>可用</small></span>` +
+        `</div>` +
+        `<div class="q-bar"><i class="${st.key}" style="width:${w.left}%"></i></div>` +
+        `<div class="q-meta"><span>已用 ${used}%</span><span>${w.reset}</span></div>` +
+      `</div>`
+    );
+  }
+
+  function renderPanel() {
+    const m = model();
+    const lim = limiting();
+    const panel = $("#quotaPanel");
+    panel.innerHTML =
+      `<div class="panel-head">` +
+        `<span class="panel-bicon">${UI.batteryIconSvg(lim.left, state.theme, { id: `panel-${state.theme}-${lim.left}` })}</span>` +
+        `<span class="panel-title">OpenCode Go</span>` +
+        `<span class="panel-live"><i></i>实时同步</span>` +
+      `</div>` +
+      `<div class="panel-rows">${rowHtml(m.rolling)}${rowHtml(m.weekly)}${rowHtml(m.monthly)}</div>` +
+      `<div class="panel-divider"></div>` +
+      `<div class="panel-foot">` +
+        `<span class="updated">更新于 16:20</span>` +
+        `<span class="panel-actions">` +
+          `<button type="button" class="mini-btn" tabindex="-1" aria-label="刷新">${refreshSvg}</button>` +
+        `</span>` +
+      `</div>`;
+  }
+
+  function renderOrb() {
+    const lim = limiting();
+    $("#orbSlot").innerHTML = UI.orbSvg(lim.left, state.theme, { short: lim.short });
+    // Ball liquid/level/ripple and badge follow the SMALLEST of the three windows, tinted by
+    // remaining quota: green >= 50, yellow >= 20, red < 20.
+    dock.style.setProperty("--orb-tone", lim.left >= 50 ? "var(--ok)" : lim.left >= 20 ? "var(--warn)" : "var(--bad)");
+    $("#orbBtn").setAttribute(
+      "aria-label",
+      `展开 OpenCode Go 额度面板，${lim.label}剩余 ${lim.left}%`
+    );
+  }
+
+  function renderBattery() {
+    const lim = limiting();
+    $("#batterySlot").innerHTML = UI.batterySvg(lim.left, state.theme);
+    const m = model();
+    // Ultra-concise hover tooltip: one window per line, full-width bar separators,
+    // D/M HH:mm reset stamp with the reset glyph at the end: "5h ｜ 70% ｜ 19/12 12:00 ↻".
+    const rows = [
+      { w: m.rolling, reset: "18/12 17:51" },
+      { w: m.weekly, reset: "21/12 08:00" },
+      { w: m.monthly, reset: "17/1 01:56" },
+    ];
+    $("#batteryTip").innerHTML = rows
+      .map(
+        (r) =>
+          `<div class="tip-row"><span class="tip-l">${r.w.short}</span><span class="tip-sep">｜</span><span class="tip-p">${r.w.left}%</span><span class="tip-sep">｜</span><span class="tip-r">${r.reset} ↻</span></div>`
+      )
+      .join("");
+  }
+
+  function renderGallery() {
+    const grid = $("#assetsGrid");
+    const tiles = [];
+    for (const level of [97, 50, 14]) {
+      tiles.push({
+        html: UI.orbSvg(level, state.theme),
+        cap: `quota-orb-${state.theme}-${level}.svg`,
+      });
+      tiles.push({
+        html: UI.batterySvg(level, state.theme),
+        cap: `quota-battery-${state.theme}-${level}.svg`,
+      });
+    }
+    grid.innerHTML = tiles
+      .map(
+        (t) =>
+          `<a class="asset-tile" href="svg/${t.cap}" target="_blank" rel="noopener">` +
+          `<span class="asset-art">${t.html}</span><span class="asset-cap">${t.cap}</span></a>`
+      )
+      .join("");
+  }
+
+  function renderChrome() {
+    document.body.dataset.theme = state.theme;
+    document.querySelectorAll("#themeSeg button").forEach((b) => {
+      const on = b.dataset.theme === state.theme;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-pressed", String(on));
+    });
+    $("#level").value = String(state.level);
+    $("#levelVal").textContent = `${state.level}%`;
+    document.querySelectorAll("#presets button").forEach((b) => {
+      b.classList.toggle("active", Number(b.dataset.level) === state.level);
+    });
+  }
+
+  function renderAll() {
+    renderChrome();
+    renderOrb();
+    renderPanel();
+    renderBattery();
+    renderGallery();
+  }
+
+  // Theme switch
+  $("#themeSeg").addEventListener("click", (e) => {
+    const btn = e.target.closest("button[data-theme]");
+    if (!btn) return;
+    state.theme = btn.dataset.theme;
+    renderAll();
+  });
+
+  // Level slider + presets
+  $("#level").addEventListener("input", (e) => {
+    state.level = Math.max(0, Math.min(100, Math.round(Number(e.target.value) || 0)));
+    renderChrome();
+    renderOrb();
+    renderPanel();
+    renderBattery();
+    renderGallery();
+  });
+  $("#presets").addEventListener("click", (e) => {
+    const btn = e.target.closest("button[data-level]");
+    if (!btn) return;
+    state.level = Number(btn.dataset.level);
+    renderChrome();
+    renderOrb();
+    renderPanel();
+    renderBattery();
+    renderGallery();
+  });
+
+  // Quota dock: click orb to expand, pointer leaving dock collapses.
+  const dock = $("#quotaDock");
+  $("#orbBtn").addEventListener("click", () => {
+    dock.classList.add("expanded");
+  });
+  dock.addEventListener("pointerleave", () => {
+    if (dock.classList.contains("expanded")) dock.classList.remove("expanded");
+  });
+  // Keep the demo open if the reviewer hovers inside and clicks a mini button — no-op,
+  // but prevents accidental collapse from focus jumps.
+  dock.addEventListener("pointerdown", (e) => {
+    if (dock.classList.contains("expanded") && e.target.closest(".quota-panel")) e.stopPropagation();
+  });
+
+  renderAll();
+  if (params.get("snap") === "1") document.body.classList.add("no-anim");
+  if (params.get("hover") === "1") $("#batteryWrap").classList.add("force-hover");
+  if (params.get("orbhover") === "1") dock.classList.add("force-hover");
+  if (location.hash === "#expanded" || params.get("expanded") === "1") {
+    dock.classList.add("expanded");
+  }
+})();
+</script>
+</body>
+</html>
